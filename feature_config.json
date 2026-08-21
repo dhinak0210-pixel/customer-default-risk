@@ -1,0 +1,9 @@
+{
+  "model_version": "2.5.0-neural-ranker-l2r",
+  "is_dl_active": true,
+  "input_dim": 203,
+  "metrics": {
+    "mae": 3.6937236254816015,
+    "improvement_pct": 81.78038330081418
+  }
+}

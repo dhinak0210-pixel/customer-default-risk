@@ -1,0 +1,16 @@
+{
+  "model_version": "2.5.0-neural-ranker-l2r",
+  "is_dl_active": true,
+  "input_dim": 206,
+  "tabular_features_count": 12,
+  "text_features_count": 256,
+  "deck_features": ["deck_page_count", "deck_has_text", "idea_deck_score"],
+  "metrics": {
+    "mae": 3.277886820499673,
+    "rmse": 4.315500172277324,
+    "r2": 0.9691133950777813,
+    "kendall_tau": 0.8648955593323411,
+    "ndcg_10": 0.91147598455462,
+    "improvement_pct": 83.8315349202581
+  }
+}

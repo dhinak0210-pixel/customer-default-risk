@@ -1,0 +1,17 @@
+Data Analytics Hackathon — Multi-Head LTR Training Report
+Generated: 2026-08-15 09:48:57
+Dataset Size: 44 rows
+Self-Supervised Pre-Training Used: False
+
+5-FOLD CROSS-VALIDATION METRICS:
+  • MAE: 7.36 ± 2.33 pts
+  • RMSE: 8.53 pts
+  • R2 Score: 0.5710
+  • Kendall Tau (τ): 0.7560
+  • Spearman Rho (ρ): 0.8732
+  • NDCG@10: 0.9841
+
+VERDICT: Model is 75.6% better than baseline on ranking!
+
+TFJS CONVERSION COMMAND:
+  tensorflowjs_converter --input_format=tf_keras /home/dhina/hackthon/lib/judge/dl/model_exports/rank_model.keras /home/dhina/hackthon/lib/judge/dl/model_exports/tfjs_model

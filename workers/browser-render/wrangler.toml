@@ -1,0 +1,11 @@
+name = "browser-render"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+compatibility_flags = ["nodejs_compat"]
+
+[observability]
+enabled = true
+
+# Browser Rendering binding (must be enabled in the Cloudflare Dashboard)
+[browser]
+binding = "BROWSER"
