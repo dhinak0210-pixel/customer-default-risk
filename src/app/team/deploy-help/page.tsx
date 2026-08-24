@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import Navbar from '@/components/Navbar';
 import { ArrowLeft, Rocket, Sparkles, Terminal, Globe, HelpCircle, CheckCircle2, Copy, ExternalLink, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 
@@ -16,7 +15,7 @@ export default function DeployHelpPage() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
-      <Navbar />
+
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
         

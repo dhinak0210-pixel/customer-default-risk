@@ -88,13 +88,31 @@ export default function Navbar() {
             </Link>
 
             {currentAdmin ? (
-              <Link
-                href="/admin"
-                className="px-3.5 py-2 rounded-xl text-xs font-extrabold text-purple-300 bg-purple-950/60 border border-purple-800/60 hover:bg-purple-900/80 transition-all flex items-center space-x-1.5"
-              >
-                <Shield className="w-4 h-4 text-purple-400" />
-                <span>Admin Console</span>
-              </Link>
+              <>
+                <Link
+                  href="/admin"
+                  className="px-3.5 py-2 rounded-xl text-xs font-extrabold text-purple-300 bg-purple-950/60 border border-purple-800/60 hover:bg-purple-900/80 transition-all flex items-center space-x-1.5"
+                >
+                  <Shield className="w-4 h-4 text-purple-400" />
+                  <span>Admin Console</span>
+                </Link>
+
+                <Link
+                  href="/admin/problems"
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-purple-300 hover:bg-purple-950/40 transition-all flex items-center space-x-1.5"
+                >
+                  <Sparkles className="w-4 h-4 text-cyan-400" />
+                  <span>Manage Problems</span>
+                </Link>
+
+                <Link
+                  href="/admin/teams"
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-cyan-300 hover:bg-cyan-950/40 transition-all flex items-center space-x-1.5"
+                >
+                  <UserCheck className="w-4 h-4 text-cyan-400" />
+                  <span>Evaluate Teams</span>
+                </Link>
+              </>
             ) : currentTeam ? (
               <Link
                 href="/team/dashboard"
@@ -112,22 +130,6 @@ export default function Navbar() {
                 <span>Team Sign In</span>
               </Link>
             )}
-
-            <Link
-              href="/admin/problems"
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-purple-300 hover:bg-purple-950/40 transition-all flex items-center space-x-1.5"
-            >
-              <Sparkles className="w-4 h-4 text-cyan-400" />
-              <span>Manage Problems</span>
-            </Link>
-
-            <Link
-              href="/admin/teams"
-              className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-cyan-300 hover:bg-cyan-950/40 transition-all flex items-center space-x-1.5"
-            >
-              <UserCheck className="w-4 h-4 text-cyan-400" />
-              <span>Evaluate Teams</span>
-            </Link>
 
             <Link
               href="/admin/leaderboard"

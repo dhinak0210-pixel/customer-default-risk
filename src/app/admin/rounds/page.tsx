@@ -2,9 +2,15 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Shield, Sliders, Play, Trophy, Sparkles, CheckCircle2, AlertTriangle, RefreshCw, Clock, Calendar, Lock, Unlock, RotateCcw, Edit2 } from 'lucide-react';
+import { ArrowLeft, Shield, Sliders, Play, Trophy, Sparkles, CheckCircle2, AlertTriangle, RefreshCw, Clock, Calendar, Lock, Unlock, RotateCcw, Edit2, ShieldAlert } from 'lucide-react';
 
 export default function AdminRoundsPage() {
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminEmailInput, setAdminEmailInput] = useState('dhina7250@gmail.com');
+  const [adminPasswordInput, setAdminPasswordInput] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
+
   const [settings, setSettings] = useState<any>(null);
   const [scheduleState, setScheduleState] = useState<any>(null);
   const [matrix, setMatrix] = useState<any[]>([]);
@@ -34,8 +40,65 @@ export default function AdminRoundsPage() {
   }>({ open: false, teamId: '', teamName: '', round: 1, action: 'reopen', forceScore: 85 });
 
   useEffect(() => {
-    fetchMatrix();
+    const adminStored = localStorage.getItem('hackathon_admin');
+    if (adminStored) {
+      try {
+        const parsed = JSON.parse(adminStored);
+        if (parsed.is_admin === true || parsed.email === 'dhina7250@gmail.com') {
+          setIsAdmin(true);
+          fetchMatrix();
+          return;
+        }
+      } catch (e) {}
+    }
+    const teamStored = localStorage.getItem('hackathon_team');
+    if (teamStored) {
+      try {
+        const parsed = JSON.parse(teamStored);
+        if (parsed.is_admin === true || parsed.leader_email === 'dhina7250@gmail.com') {
+          setIsAdmin(true);
+          fetchMatrix();
+          return;
+        }
+      } catch (e) {}
+    }
+    setLoading(false);
   }, []);
+
+  const handleAdminLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthLoading(true);
+    setAuthError('');
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          team_name: 'Dhina',
+          leader_email: adminEmailInput,
+          password: adminPasswordInput
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok || (!data.is_admin && data.team?.leader_email !== 'dhina7250@gmail.com')) {
+        setAuthError(data.error || 'Access Denied: Invalid admin credentials.');
+      } else {
+        localStorage.setItem('hackathon_admin', JSON.stringify({
+          email: adminEmailInput,
+          is_admin: true,
+          authenticated_at: new Date().toISOString()
+        }));
+        setIsAdmin(true);
+        fetchMatrix();
+      }
+    } catch (err: any) {
+      setAuthError('Connection error. Please try again.');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
 
   const fetchMatrix = async () => {
     try {
@@ -233,6 +296,71 @@ export default function AdminRoundsPage() {
     }
     handleUpdateSetting('results_published', true);
   };
+
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
+        <main className="flex-1 flex items-center justify-center p-6">
+          <div className="max-w-md w-full glass-panel p-8 rounded-3xl border border-slate-800 space-y-6">
+            <div className="text-center space-y-2">
+              <div className="w-14 h-14 rounded-2xl bg-purple-950/80 border border-purple-500/40 flex items-center justify-center mx-auto text-purple-400">
+                <ShieldAlert className="w-7 h-7" />
+              </div>
+              <h1 className="text-2xl font-extrabold text-white">Administrator Access Restricted</h1>
+              <p className="text-xs text-slate-400">
+                Round scheduling, matrix overrides, and evaluation controls are restricted to authorized administrators.
+              </p>
+            </div>
+
+            {authError && (
+              <div className="p-3.5 rounded-xl bg-rose-950/50 border border-rose-500/40 text-rose-300 text-xs font-medium">
+                {authError}
+              </div>
+            )}
+
+            <form onSubmit={handleAdminLogin} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">Admin Email</label>
+                <input
+                  type="email"
+                  required
+                  value={adminEmailInput}
+                  onChange={(e) => setAdminEmailInput(e.target.value)}
+                  placeholder="dhina7250@gmail.com"
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-purple-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">Password</label>
+                <input
+                  type="password"
+                  required
+                  autoFocus
+                  value={adminPasswordInput}
+                  onChange={(e) => setAdminPasswordInput(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-purple-500"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={authLoading}
+                className="w-full py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 shadow-lg shadow-purple-600/30 transition-all"
+              >
+                {authLoading ? 'Authenticating...' : 'Sign In as Administrator'}
+              </button>
+            </form>
+
+            <div className="text-center pt-2 text-xs text-slate-500">
+              Team Leader? <Link href="/login" className="text-purple-400 font-semibold hover:underline">Sign In Here</Link>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   if (loading) {
     return (

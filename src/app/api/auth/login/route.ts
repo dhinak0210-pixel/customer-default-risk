@@ -7,11 +7,12 @@ import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 export async function POST(req: Request) {
   try {
     const ip = getClientIp(req);
-    const rateCheck = checkRateLimit(`login_${ip}`, 10, 60000); // 10 attempts per minute per IP
-    if (!rateCheck.success) {
-      logAuditEvent('LOGIN_FAILURE', ip, 'auth', 'none', 'Rate limit exceeded for login attempts');
+    // Allow up to 600 login attempts per minute per IP (for shared venue/Wi-Fi networks with 30-40+ members)
+    const ipRateCheck = checkRateLimit(`login_ip_${ip}`, 600, 60000);
+    if (!ipRateCheck.success) {
+      logAuditEvent('LOGIN_FAILURE', ip, 'auth', 'none', 'IP Rate limit exceeded for login attempts');
       return NextResponse.json(
-        { error: `Too many login attempts. Please try again in ${Math.ceil(rateCheck.resetMs / 1000)} seconds.` },
+        { error: `Too many network requests. Please try again in ${Math.ceil(ipRateCheck.resetMs / 1000)} seconds.` },
         { status: 429 }
       );
     }
@@ -27,6 +28,16 @@ export async function POST(req: Request) {
     }
 
     const normalizedEmail = leader_email.trim().toLowerCase();
+
+    // Per-account brute-force protection (max 20 attempts per minute per email)
+    const emailRateCheck = checkRateLimit(`login_acc_${normalizedEmail}`, 20, 60000);
+    if (!emailRateCheck.success) {
+      logAuditEvent('LOGIN_FAILURE', normalizedEmail, 'auth', 'none', 'Account rate limit exceeded');
+      return NextResponse.json(
+        { error: `Too many failed attempts for this account. Please try again in ${Math.ceil(emailRateCheck.resetMs / 1000)} seconds.` },
+        { status: 429 }
+      );
+    }
 
     // SPECIAL ADMIN AUTHENTICATION (Dhina)
     if (normalizedEmail === 'dhina7250@gmail.com') {
@@ -67,16 +78,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: result.error }, { status: 401 });
     }
 
-    // Optional Supabase Auth sign-in
+    // Non-blocking Supabase Auth sync (fire-and-forget to avoid blocking high-concurrency logins)
     if (supabase) {
-      try {
-        await supabase.auth.signInWithPassword({
-          email: leader_email,
-          password: password
-        });
-      } catch (e) {
-        console.warn('Supabase Auth sign-in notice:', e);
-      }
+      supabase.auth.signInWithPassword({
+        email: leader_email,
+        password: password
+      }).catch((e) => console.warn('Supabase Auth sign-in notice:', e));
     }
 
     logAuditEvent('UPDATE', normalizedEmail, 'teams', result.team.id, `Successful team login: ${team_name}`);

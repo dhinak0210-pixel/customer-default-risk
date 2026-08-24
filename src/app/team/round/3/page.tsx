@@ -1,9 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Rocket, CheckCircle2, AlertTriangle, Send, Sparkles, Globe, GitBranch, FileCode, Image as ImageIcon, HelpCircle, ShieldCheck, Lock } from 'lucide-react';
-
+import { ArrowLeft, Rocket, CheckCircle2, AlertTriangle, Send, Sparkles, Globe, GitBranch, FileCode, Image as ImageIcon, HelpCircle, ShieldCheck, Lock, Upload, Trash2, Plus, Loader2 } from 'lucide-react';
 
 export default function Round3Page() {
   const [team, setTeam] = useState<any>(null);
@@ -20,7 +19,10 @@ export default function Round3Page() {
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     const stored = localStorage.getItem('hackathon_team');
@@ -87,6 +89,55 @@ export default function Round3Page() {
     const updated = [...photoInputs];
     updated[idx] = val;
     setPhotoInputs(updated);
+  };
+
+  const handleRemovePhoto = (idx: number) => {
+    const updated = photoInputs.filter((_, i) => i !== idx);
+    setPhotoInputs(updated.length === 0 ? [''] : updated);
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    setUploadingImage(true);
+    setMessage(null);
+
+    const newPhotoUrls: string[] = [];
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const formData = new FormData();
+      formData.append('file', file);
+      if (team?.id) formData.append('team_id', team.id);
+
+      try {
+        const res = await fetch('/api/team/upload-image', {
+          method: 'POST',
+          body: formData,
+        });
+
+        const data = await res.json();
+        if (res.ok && data.url) {
+          newPhotoUrls.push(data.url);
+        } else {
+          setMessage({ type: 'error', text: data.error || 'Failed to upload image screenshot.' });
+        }
+      } catch (err: any) {
+        console.error('File upload error:', err);
+        setMessage({ type: 'error', text: 'Error uploading image file.' });
+      }
+    }
+
+    if (newPhotoUrls.length > 0) {
+      const existingClean = photoInputs.filter(p => p.trim().length > 0);
+      const combined = [...existingClean, ...newPhotoUrls].slice(0, 6);
+      setPhotoInputs(combined);
+      setMessage({ type: 'success', text: `Successfully uploaded ${newPhotoUrls.length} chart screenshot(s)!` });
+    }
+
+    setUploadingImage(false);
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -163,6 +214,7 @@ export default function Round3Page() {
 
   const isOpen = settings?.round_3_open !== false;
   const isSubmitted = roundStatus?.status === 'submitted' || roundStatus?.status === 'scored';
+  const validPhotosCount = photoInputs.filter(p => p.trim().length > 0).length;
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 py-10 px-4 sm:px-6 lg:px-8">
@@ -198,7 +250,7 @@ export default function Round3Page() {
           </div>
           <h1 className="text-3xl font-extrabold text-white">Round 3: Final Code, Deliverables & Live Demo</h1>
           <p className="text-slate-400 text-sm max-w-2xl leading-relaxed">
-            Submit your completed repository, notebook deliverables, and output charts. Live demo URL is optional but awards bonus evaluation points!
+            Submit your completed repository, notebook deliverables, and output chart screenshots. Live demo URL is optional but awards bonus evaluation points!
           </p>
         </div>
 
@@ -211,7 +263,7 @@ export default function Round3Page() {
               </span>
               <h3 className="text-base font-bold text-white">Live Web Application URL is Optional</h3>
               <p className="text-xs text-slate-300 leading-relaxed">
-                If your team deployed a Streamlit, Gradio, HuggingFace Space, or Web App, enter the live URL below. Our automated Playwright Browser AI Agent will perform a live UX audit. If you do not have a live URL, submitting your GitHub repo and notebooks is 100% sufficient for full evaluation!
+                If your team deployed a Streamlit, Gradio, HuggingFace Space, or Web App, enter the live URL below. Our automated Playwright Browser AI Agent will perform a live UX audit. If you do not have a live URL, submitting your GitHub repo and screenshots is 100% sufficient for full evaluation!
               </p>
             </div>
             <Link
@@ -330,26 +382,98 @@ export default function Round3Page() {
             )}
           </div>
 
-          {/* MODE C: OUTPUT PHOTOS & CHARTS */}
-          <div className="space-y-3">
-            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center space-x-1.5">
-              <ImageIcon className="w-4 h-4 text-amber-400" />
-              <span>Mode C: Output Visualizations & Chart Screenshots (Optional, up to 6)</span>
-            </label>
-            <p className="text-[11px] text-slate-400">Direct image URLs of dashboards, confusion matrices, or feature importance plots.</p>
+          {/* MODE C: OUTPUT PHOTOS & CHARTS WITH UPLOAD BUTTON */}
+          <div className="p-6 bg-slate-900/60 rounded-2xl border border-amber-500/30 space-y-4">
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center space-x-2">
+                <ImageIcon className="w-4 h-4 text-amber-400" />
+                <span>Mode C: Output Visualizations & Chart Screenshots (Optional, up to 6)</span>
+              </label>
+              <span className="text-xs font-mono text-amber-400 bg-amber-950/80 border border-amber-800 px-3 py-0.5 rounded-full font-bold">
+                {validPhotosCount} / 6 Uploaded
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-400">Upload screenshot image files directly (PNG, JPG, WEBP) or paste image URLs of dashboards, confusion matrices, or feature importance plots.</p>
 
-            <div className="space-y-2">
+            {/* DIRECT FILE UPLOADER BUTTON */}
+            <div className="flex items-center space-x-3">
+              <input
+                type="file"
+                ref={fileInputRef}
+                multiple
+                accept="image/png,image/jpeg,image/jpg,image/webp,image/gif,image/svg+xml"
+                onChange={handleFileUpload}
+                className="hidden"
+              />
+              <button
+                type="button"
+                disabled={!isOpen || uploadingImage || validPhotosCount >= 6}
+                onClick={() => fileInputRef.current?.click()}
+                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-bold text-xs flex items-center space-x-2 shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {uploadingImage ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Uploading Screenshot...</span>
+                  </>
+                ) : (
+                  <>
+                    <Upload className="w-4 h-4" />
+                    <span>Upload Chart Image Files from Computer</span>
+                  </>
+                )}
+              </button>
+              <span className="text-[11px] text-slate-400">Max 15MB per file</span>
+            </div>
+
+            {/* PREVIEW GRID OF UPLOADED SCREENSHOTS */}
+            {validPhotosCount > 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
+                {photoInputs.filter(p => p.trim().length > 0).map((url, idx) => (
+                  <div key={idx} className="relative group rounded-xl overflow-hidden border border-amber-500/40 bg-slate-950">
+                    <img src={url} alt={`Chart Screenshot ${idx + 1}`} className="w-full h-28 object-cover group-hover:scale-105 transition duration-300" />
+                    <div className="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center p-2">
+                      <button
+                        type="button"
+                        onClick={() => handleRemovePhoto(idx)}
+                        className="p-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold transition flex items-center space-x-1 shadow-md"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Remove</span>
+                      </button>
+                    </div>
+                    <span className="absolute bottom-1 left-1 text-[9px] font-mono font-bold bg-slate-950/80 text-amber-300 px-1.5 py-0.5 rounded">
+                      Chart #{idx + 1}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* INPUT URL BOXES */}
+            <div className="space-y-2 pt-2">
               {photoInputs.map((photoUrl, idx) => (
                 <div key={idx} className="flex items-center space-x-2">
                   <span className="text-xs font-mono text-slate-500 w-6">#{idx + 1}</span>
                   <input
-                    type="url"
+                    type="text"
                     disabled={!isOpen}
-                    placeholder="https://imgur.com/final_dashboard.png"
+                    placeholder="Upload image above or paste URL (https://imgur.com/dashboard.png)"
                     value={photoUrl}
                     onChange={(e) => handlePhotoChange(idx, e.target.value)}
-                    className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 disabled:opacity-50"
+                    className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 disabled:opacity-50 font-mono"
                   />
+                  {photoInputs.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => handleRemovePhoto(idx)}
+                      disabled={!isOpen}
+                      className="p-2 text-rose-400 hover:bg-rose-950/50 rounded-lg transition disabled:opacity-50"
+                      title="Remove slot"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
@@ -359,9 +483,10 @@ export default function Round3Page() {
                 type="button"
                 onClick={handleAddPhoto}
                 disabled={!isOpen}
-                className="text-xs font-semibold text-amber-400 hover:text-amber-300 transition inline-block pt-1 disabled:opacity-50"
+                className="text-xs font-semibold text-amber-400 hover:text-amber-300 transition inline-flex items-center space-x-1 pt-1 disabled:opacity-50"
               >
-                + Add another output image URL
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add another image URL slot</span>
               </button>
             )}
           </div>

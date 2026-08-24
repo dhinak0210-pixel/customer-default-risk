@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Navbar from '@/components/Navbar';
 import Link from 'next/link';
 import { 
   Trophy, 
@@ -66,7 +65,6 @@ export default function TeamResultsPage() {
   if (!team) {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
-        <Navbar />
         <main className="flex-1 flex items-center justify-center p-6">
           <div className="text-center bg-slate-900/60 border border-slate-800 p-8 rounded-2xl max-w-md w-full">
             <Lock className="w-12 h-12 text-slate-500 mx-auto mb-4" />
@@ -86,8 +84,6 @@ export default function TeamResultsPage() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
-      <Navbar />
-
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
         {loading ? (

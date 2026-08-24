@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import Navbar from '@/components/Navbar';
 import { 
   Bot, 
   Cpu, 
@@ -71,6 +70,12 @@ interface TeamItem {
 }
 
 export default function AdminTeamsConsolePage() {
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminEmailInput, setAdminEmailInput] = useState('dhina7250@gmail.com');
+  const [adminPasswordInput, setAdminPasswordInput] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
+
   const [teams, setTeams] = useState<TeamItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -266,8 +271,65 @@ export default function AdminTeamsConsolePage() {
   };
 
   useEffect(() => {
-    fetchTeams();
+    const adminStored = localStorage.getItem('hackathon_admin');
+    if (adminStored) {
+      try {
+        const parsed = JSON.parse(adminStored);
+        if (parsed.is_admin === true || parsed.email === 'dhina7250@gmail.com') {
+          setIsAdmin(true);
+          fetchTeams();
+          return;
+        }
+      } catch (e) {}
+    }
+    const teamStored = localStorage.getItem('hackathon_team');
+    if (teamStored) {
+      try {
+        const parsed = JSON.parse(teamStored);
+        if (parsed.is_admin === true || parsed.leader_email === 'dhina7250@gmail.com') {
+          setIsAdmin(true);
+          fetchTeams();
+          return;
+        }
+      } catch (e) {}
+    }
+    setLoading(false);
   }, []);
+
+  const handleAdminLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthLoading(true);
+    setAuthError('');
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          team_name: 'Dhina',
+          leader_email: adminEmailInput,
+          password: adminPasswordInput
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok || (!data.is_admin && data.team?.leader_email !== 'dhina7250@gmail.com')) {
+        setAuthError(data.error || 'Access Denied: Invalid admin credentials.');
+      } else {
+        localStorage.setItem('hackathon_admin', JSON.stringify({
+          email: adminEmailInput,
+          is_admin: true,
+          authenticated_at: new Date().toISOString()
+        }));
+        setIsAdmin(true);
+        fetchTeams();
+      }
+    } catch (err: any) {
+      setAuthError('Connection error. Please try again.');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
 
   // Polling helper for live evaluation progress
   useEffect(() => {
@@ -292,6 +354,71 @@ export default function AdminTeamsConsolePage() {
 
     return () => clearInterval(interval);
   }, [activeProgressTeam]);
+
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
+        <main className="flex-1 flex items-center justify-center p-6">
+          <div className="max-w-md w-full glass-panel p-8 rounded-3xl border border-slate-800 space-y-6">
+            <div className="text-center space-y-2">
+              <div className="w-14 h-14 rounded-2xl bg-purple-950/80 border border-purple-500/40 flex items-center justify-center mx-auto text-purple-400">
+                <ShieldAlert className="w-7 h-7" />
+              </div>
+              <h1 className="text-2xl font-extrabold text-white">Administrator Access Restricted</h1>
+              <p className="text-xs text-slate-400">
+                Evaluating teams, running batch evaluations, loading datasets, and exporting submissions are restricted to system administrators.
+              </p>
+            </div>
+
+            {authError && (
+              <div className="p-3.5 rounded-xl bg-rose-950/50 border border-rose-500/40 text-rose-300 text-xs font-medium">
+                {authError}
+              </div>
+            )}
+
+            <form onSubmit={handleAdminLogin} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">Admin Email</label>
+                <input
+                  type="email"
+                  required
+                  value={adminEmailInput}
+                  onChange={(e) => setAdminEmailInput(e.target.value)}
+                  placeholder="dhina7250@gmail.com"
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-purple-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">Password</label>
+                <input
+                  type="password"
+                  required
+                  autoFocus
+                  value={adminPasswordInput}
+                  onChange={(e) => setAdminPasswordInput(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-purple-500"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={authLoading}
+                className="w-full py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 shadow-lg shadow-purple-600/30 transition-all"
+              >
+                {authLoading ? 'Authenticating...' : 'Sign In as Administrator'}
+              </button>
+            </form>
+
+            <div className="text-center pt-2 text-xs text-slate-500">
+              Team Leader? <Link href="/login" className="text-purple-400 font-semibold hover:underline">Sign In Here</Link>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   const handleEvaluateTeam = async (teamId: string) => {
     const team = teams.find(t => t.id === teamId);
@@ -451,8 +578,6 @@ export default function AdminTeamsConsolePage() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
-      <Navbar />
-
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
         
         {/* Header Banner */}
@@ -485,14 +610,6 @@ export default function AdminTeamsConsolePage() {
                 Upload Teams File
               </button>
 
-              <button
-                onClick={handleSeed70Problems}
-                disabled={seedingProblems}
-                className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm transition shadow-lg active:scale-95 disabled:opacity-50"
-              >
-                <Sparkles className="w-4 h-4" />
-                {seedingProblems ? 'Loading...' : 'Load 70 Problems'}
-              </button>
 
               <button
                 onClick={handleBatchEvaluate}
@@ -513,12 +630,21 @@ export default function AdminTeamsConsolePage() {
               </button>
 
               <a
-                href="/api/admin/export?type=submissions"
+                href="/api/admin/export?type=submissions&format=csv"
                 download
                 className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-500/30 text-cyan-300 font-semibold text-sm transition shadow-lg active:scale-95"
               >
                 <Download className="w-4 h-4 text-cyan-400" />
-                Export Submissions CSV
+                Export CSV
+              </a>
+
+              <a
+                href="/api/admin/export?type=submissions&format=pdf"
+                download
+                className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold text-sm transition shadow-lg shadow-rose-600/20 active:scale-95"
+              >
+                <FileText className="w-4 h-4 text-white" />
+                Export Submissions PDF
               </a>
             </div>
           </div>

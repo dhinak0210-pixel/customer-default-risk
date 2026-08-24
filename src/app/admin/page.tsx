@@ -547,13 +547,7 @@ export default function AdminPage() {
             <span>Add Team</span>
           </button>
 
-          <button
-            onClick={() => setShowAddProblemModal(true)}
-            className="px-4 py-3 rounded-xl text-xs font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 shadow-md transition-all flex items-center space-x-1.5"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add Problem</span>
-          </button>
+
 
           <a
             href="/admin/rounds"
@@ -964,18 +958,9 @@ export default function AdminPage() {
       {activeTab === 'problems' && (
         <div className="space-y-6">
           {filteredProblems.length === 0 ? (
-            <div className="text-center py-16 bg-slate-900/60 rounded-3xl border border-slate-800 p-8 space-y-4">
+            <div className="text-center py-12 space-y-3">
               <FileText className="w-12 h-12 text-slate-600 mx-auto" />
-              <h3 className="text-lg font-bold text-white">No Problem Statements Added Yet</h3>
-              <p className="text-slate-400 text-xs max-w-md mx-auto">
-                Problem statements are added exclusively by the Admin committee. Click <strong>"Add Problem"</strong> to create problem statements!
-              </p>
-              <button
-                onClick={() => setShowAddProblemModal(true)}
-                className="px-5 py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs"
-              >
-                + Add Problem Statement
-              </button>
+              <p className="text-slate-400 text-sm font-semibold">No problem statements match search query.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

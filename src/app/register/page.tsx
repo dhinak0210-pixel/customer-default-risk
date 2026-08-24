@@ -2,13 +2,12 @@
 
 import React from 'react';
 import Link from 'next/link';
-import Navbar from '@/components/Navbar';
 import { ShieldAlert, Lock, ArrowRight, CheckCircle2 } from 'lucide-react';
 
 export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
-      <Navbar />
+
 
       <main className="flex-1 flex items-center justify-center p-6">
         <div className="max-w-md w-full glass-panel p-8 rounded-3xl border border-slate-800 text-center space-y-6 shadow-2xl">

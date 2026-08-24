@@ -39,7 +39,7 @@ const CATEGORY_PRESETS = [
 
 export default function AdminProblemsPage() {
   const [isAdmin, setIsAdmin] = useState(false);
-  const [adminEmailInput, setAdminEmailInput] = useState('');
+  const [adminEmailInput, setAdminEmailInput] = useState('dhina7250@gmail.com');
   const [adminPasswordInput, setAdminPasswordInput] = useState('');
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
@@ -81,11 +81,19 @@ export default function AdminProblemsPage() {
   const [editError, setEditError] = useState('');
 
   useEffect(() => {
-    const stored = localStorage.getItem('hackathon_team');
+    const adminStored = localStorage.getItem('hackathon_admin');
+    const teamStored = localStorage.getItem('hackathon_team');
+    const stored = adminStored || teamStored;
+
     if (stored) {
       try {
         const parsed = JSON.parse(stored);
-        if (parsed.is_admin === true || parsed.leader_email === 'dhina7250@gmail.com' || parsed.leader_email === 'admin@hackathon.com') {
+        if (
+          parsed.is_admin === true || 
+          parsed.email === 'dhina7250@gmail.com' || 
+          parsed.leader_email === 'dhina7250@gmail.com' || 
+          parsed.leader_email === 'admin@hackathon.com'
+        ) {
           setIsAdmin(true);
           fetchProblems();
           return;
@@ -105,17 +113,23 @@ export default function AdminProblemsPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          team_name: 'Hackathon Admin',
+          team_name: 'Dhina',
           leader_email: adminEmailInput,
           password: adminPasswordInput
         })
       });
 
       const data = await res.json();
-      if (!res.ok || !data.team || (!data.team.is_admin && data.team.leader_email !== 'dhina7250@gmail.com' && data.team.leader_email !== 'admin@hackathon.com')) {
+      const isAdminUser = data.is_admin || data.user?.email === 'dhina7250@gmail.com' || data.team?.is_admin || data.team?.leader_email === 'dhina7250@gmail.com';
+      
+      if (!res.ok || !isAdminUser) {
         setAuthError(data.error || 'Access Denied: Only authorized Admin users can manage problem statements.');
       } else {
-        localStorage.setItem('hackathon_team', JSON.stringify(data.team));
+        localStorage.setItem('hackathon_admin', JSON.stringify({
+          email: adminEmailInput,
+          is_admin: true,
+          authenticated_at: new Date().toISOString()
+        }));
         setIsAdmin(true);
         fetchProblems();
       }
@@ -435,7 +449,7 @@ export default function AdminProblemsPage() {
           </div>
           <h1 className="text-3xl font-extrabold text-white">Hackathon Challenges & Datasets</h1>
           <p className="text-slate-400 text-sm">
-            Add single challenges, bulk-import 70+ dataset problems, edit requirements, and manage problem lock states.
+            Add single challenges, bulk-import dataset problems, edit requirements, and manage problem lock states.
           </p>
         </div>
 
@@ -449,7 +463,7 @@ export default function AdminProblemsPage() {
             }`}
           >
             <Upload className="w-4 h-4" />
-            <span>{bulkMode ? 'Switch to Single Add Form' : 'Bulk-Add Mode (Paste 70+)'}</span>
+            <span>{bulkMode ? 'Switch to Single Add Form' : 'Bulk-Add Mode'}</span>
           </button>
 
           <Link
@@ -603,7 +617,7 @@ export default function AdminProblemsPage() {
           <div className="flex items-center justify-between border-b border-slate-800 pb-4">
             <div className="flex items-center space-x-2 text-purple-400 font-bold text-lg">
               <Upload className="w-5 h-5 text-purple-400" />
-              <h2>Bulk-Add Problem Statements (Load 70+ Problems)</h2>
+              <h2>Bulk-Add Problem Statements</h2>
             </div>
             <span className="text-xs text-slate-400">
               Format: <code className="bg-slate-900 px-2 py-1 rounded text-purple-300">Title | Category | Description | Dataset Link | Prize</code>
