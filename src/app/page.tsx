@@ -36,10 +36,7 @@ export default async function HomePage() {
         {/* Ambient background glow effects */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gradient-to-tr from-indigo-600/20 via-purple-600/20 to-cyan-500/10 blur-[130px] rounded-full pointer-events-none -z-10" />
 
-        <div className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs sm:text-sm font-semibold mb-8 backdrop-blur-md">
-          <Sparkles className="w-4 h-4 text-cyan-400 animate-pulse" />
-          <span>70 Teams • Exclusive Problem Locking • AI Senior Engineer Judging</span>
-        </div>
+
 
         <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white max-w-5xl mx-auto leading-tight sm:leading-none">
           Data Analytics Hackathon

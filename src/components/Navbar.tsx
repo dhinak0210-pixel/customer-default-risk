@@ -65,7 +65,7 @@ export default function Navbar() {
               <span className="font-extrabold text-base tracking-tight text-white flex items-center space-x-1.5">
                 <span>Data Analytics Hackathon</span>
               </span>
-              <span className="text-[10px] text-slate-400 font-medium">70 Teams • Exclusive Problems</span>
+              <span className="text-[10px] text-slate-400 font-medium">Exclusive Challenge Platform</span>
             </div>
           </Link>
 
