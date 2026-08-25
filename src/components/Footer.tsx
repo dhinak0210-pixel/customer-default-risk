@@ -13,7 +13,7 @@ export default function Footer() {
               <span>Data-Analytics Hackathon Platform</span>
             </div>
             <p className="text-slate-400 text-xs leading-relaxed">
-              Designed for 70 teams with 1-team-per-problem exclusivity, team leader authentication, and senior-engineer persona AI judging.
+              Designed for hackathon teams with problem exclusivity, team leader authentication, and senior-engineer persona AI judging.
             </p>
           </div>
 
@@ -53,7 +53,7 @@ export default function Footer() {
           <p>© 2026 Data Analytics Hackathon Platform. All rights reserved.</p>
           <div className="flex items-center space-x-4 mt-2 sm:mt-0">
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              System Ready • 75 Exclusive Problems Live
+              System Operational • Dynamic Exclusive Problems Live
             </span>
           </div>
         </div>

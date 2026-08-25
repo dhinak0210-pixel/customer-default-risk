@@ -134,9 +134,11 @@ export default function ProblemsPage() {
         <div className="space-y-2">
           <div className="inline-flex items-center space-x-2 text-xs font-semibold text-cyan-400 bg-cyan-950/60 border border-cyan-800/40 px-3 py-1 rounded-full">
             <Compass className="w-4 h-4" />
-            <span>Top 20 Curated Data-Analytics Challenges • Up to 4 Teams per Problem</span>
+            <span>{problems.length > 0 ? `${problems.length} Curated` : 'Curated'} Data-Analytics Challenges • Up to 4 Teams per Problem</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-white">Top 20 Data Analytics Challenges</h1>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-white">
+            {problems.length > 0 ? `${problems.length} Data Analytics Challenges` : 'Data Analytics Challenges'}
+          </h1>
           <p className="text-slate-400 text-sm max-w-2xl">
             Each problem statement can be selected by <span className="text-white font-semibold">up to 4 teams</span>. Reserve your slot early!
           </p>
@@ -234,7 +236,7 @@ export default function ProblemsPage() {
 
       {/* PROBLEMS LIST GRID */}
       {loading ? (
-        <div className="text-center py-20 text-slate-400 font-medium">Loading Top 20 problem statements...</div>
+        <div className="text-center py-20 text-slate-400 font-medium">Loading problem statements...</div>
       ) : filteredProblems.length === 0 ? (
         <div className="text-center py-20 text-slate-400 font-medium bg-slate-900/40 rounded-2xl border border-slate-800">
           No problem statements match your current search/filter criteria.

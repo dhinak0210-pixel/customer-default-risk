@@ -162,7 +162,7 @@ export default function CertificatePage() {
             Official Hackathon Certificate & Medal Award
           </h1>
           <p className="text-xs uppercase tracking-[0.25em] text-slate-400 font-semibold">
-            Data Analytics Hackathon • 70 Teams • Exclusive Problem Solved
+            Data Analytics Hackathon • Official Certificate • Exclusive Problem Solved
           </p>
         </div>
 

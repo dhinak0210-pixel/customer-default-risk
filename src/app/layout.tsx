@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Data-Analytics Hackathon Platform | Exclusive Problem Lock & AI Senior Engineer Judging",
-  description: "A single platform for 70 data-analytics teams with team-leader-only login, 1-team-per-problem exclusivity, and multi-agent AI judging featuring senior engineer personas and Playwright live demo testing.",
+  description: "A single platform for data-analytics teams with team-leader-only login, 1-team-per-problem exclusivity, and multi-agent AI judging featuring senior engineer personas and Playwright live demo testing.",
   keywords: "data analytics, hackathon platform, AI judging, Gemini API, Playwright testing, exclusive problem statements, team leader login",
 };
 

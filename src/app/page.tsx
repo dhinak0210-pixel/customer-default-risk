@@ -18,13 +18,17 @@ import {
 } from 'lucide-react';
 
 export const revalidate = 0;
+export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
   const db = readDb();
   const totalProblems = db.problem_statements.length;
-  const openCount = db.problem_statements.filter(p => p.status === 'open').length;
-  const takenCount = db.problem_statements.filter(p => p.status === 'taken').length;
-  const registeredTeamsCount = db.teams.length;
+  const takenCount = db.problem_statements.filter(p => {
+    const count = db.teams.filter(t => t.problem_statement_id === p.id).length;
+    return p.status === 'taken' || count >= 4;
+  }).length;
+  const openCount = totalProblems - takenCount;
+  const registeredTeamsCount = db.teams.filter(t => !t.is_admin).length;
   const featuredProblems = db.problem_statements.slice(0, 6);
 
   return (
@@ -35,8 +39,6 @@ export default async function HomePage() {
         
         {/* Ambient background glow effects */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gradient-to-tr from-indigo-600/20 via-purple-600/20 to-cyan-500/10 blur-[130px] rounded-full pointer-events-none -z-10" />
-
-
 
         <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white max-w-5xl mx-auto leading-tight sm:leading-none">
           Data Analytics Hackathon
@@ -80,7 +82,7 @@ export default async function HomePage() {
             <div className="text-xs text-slate-400 mt-1 font-medium">Exclusively Locked</div>
           </div>
           <div className="text-center p-3 border-l border-slate-800/60">
-            <div className="text-3xl font-extrabold text-purple-400 font-mono">{registeredTeamsCount} / 70</div>
+            <div className="text-3xl font-extrabold text-purple-400 font-mono">{registeredTeamsCount}</div>
             <div className="text-xs text-slate-400 mt-1 font-medium">Teams Registered</div>
           </div>
         </div>
@@ -125,7 +127,7 @@ export default async function HomePage() {
               Pick Exclusive Problem
             </h3>
             <p className="text-slate-400 text-sm leading-relaxed">
-              Browse 75 data analytics challenges and lock one exclusively. Once locked, no other team can select it.
+              Browse {totalProblems} data analytics challenges and lock one exclusively. Once locked, no other team can select it.
             </p>
           </div>
 
