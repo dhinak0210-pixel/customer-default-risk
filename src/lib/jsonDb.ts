@@ -853,6 +853,46 @@ export function deleteTeam(teamId: string): { success: boolean; error?: string }
   return { success: true };
 }
 
+export function deleteAllProblemStatements(): { success: boolean; count: number } {
+  const db = readDb();
+  const count = db.problem_statements.length;
+  db.problem_statements = [];
+  // Reset team problem statement assignments
+  db.teams.forEach(t => {
+    t.problem_statement_id = null;
+  });
+  writeDb(db);
+  return { success: true, count };
+}
+
+export function deleteAllTeams(): { success: boolean; count: number } {
+  const db = readDb();
+  const nonAdminTeams = db.teams.filter(t => !t.is_admin && t.leader_email !== 'dhina7250@gmail.com' && t.id !== 'team_admin_root');
+  const count = nonAdminTeams.length;
+  
+  // Retain only admin teams
+  db.teams = db.teams.filter(t => t.is_admin || t.leader_email === 'dhina7250@gmail.com' || t.id === 'team_admin_root');
+  
+  // Release problem statements taken status
+  db.problem_statements.forEach(p => {
+    p.status = 'open';
+    p.taken_by_team_id = null;
+  });
+
+  // Remove associated records for deleted teams
+  const nonAdminTeamIds = new Set(nonAdminTeams.map(t => t.id));
+  db.team_members = db.team_members.filter(m => !nonAdminTeamIds.has(m.team_id));
+  db.project_submissions = db.project_submissions.filter(s => !nonAdminTeamIds.has(s.team_id));
+  db.analysis_results = db.analysis_results.filter(a => !nonAdminTeamIds.has(a.team_id));
+  if (db.round_status) db.round_status = db.round_status.filter(r => !nonAdminTeamIds.has(r.team_id));
+  if (db.round_1_ideas) db.round_1_ideas = db.round_1_ideas.filter(r => !nonAdminTeamIds.has(r.team_id));
+  if (db.round_2_progress) db.round_2_progress = db.round_2_progress.filter(r => !nonAdminTeamIds.has(r.team_id));
+  if (db.round_3_final) db.round_3_final = db.round_3_final.filter(r => !nonAdminTeamIds.has(r.team_id));
+
+  writeDb(db);
+  return { success: true, count };
+}
+
 export function resetDatabaseToEmpty(): { success: boolean; message: string } {
   const db = readDb();
 

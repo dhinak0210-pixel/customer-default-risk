@@ -31,6 +31,7 @@ import {
   UploadCloud,
   FileSpreadsheet,
   FileText,
+  Trash2,
   Plus
 } from 'lucide-react';
 
@@ -251,6 +252,29 @@ export default function AdminTeamsConsolePage() {
       alert('Error uploading file: ' + err.message);
     } finally {
       setUploadingFile(false);
+    }
+  };
+
+  const handleDeleteAllTeams = async () => {
+    if (!confirm('⚠️ CRITICAL WARNING: Are you sure you want to delete ALL participating teams? (Admin accounts will be preserved). This action is permanent and cannot be undone.')) return;
+    if (prompt('Type "DELETE ALL TEAMS" to confirm batch deletion:') !== 'DELETE ALL TEAMS') {
+      alert('Batch deletion cancelled. Confirmation phrase did not match.');
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/admin/teams?mode=all', {
+        method: 'DELETE'
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        alert(`Successfully deleted all ${data.count} participating teams.`);
+        fetchTeams();
+      } else {
+        alert(data.error || 'Failed to delete all teams.');
+      }
+    } catch (err: any) {
+      alert('Error performing batch deletion of teams.');
     }
   };
 
@@ -646,6 +670,16 @@ export default function AdminTeamsConsolePage() {
                 <FileText className="w-4 h-4 text-white" />
                 Export Submissions PDF
               </a>
+
+              {isAdmin && (
+                <button
+                  onClick={handleDeleteAllTeams}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-800/80 text-rose-300 font-bold text-sm transition shadow-lg active:scale-95"
+                >
+                  <Trash2 className="w-4 h-4 text-rose-400" />
+                  Delete All Teams
+                </button>
+              )}
             </div>
           </div>
         </div>

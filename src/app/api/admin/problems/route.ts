@@ -4,7 +4,8 @@ import {
   writeDb,
   addProblemStatement, 
   bulkAddProblemStatements,
-  deleteProblemStatement 
+  deleteProblemStatement,
+  deleteAllProblemStatements
 } from '@/lib/jsonDb';
 
 export const dynamic = 'force-dynamic';
@@ -146,6 +147,16 @@ export async function DELETE(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
+    const mode = searchParams.get('mode');
+
+    if (mode === 'all') {
+      const result = deleteAllProblemStatements();
+      return NextResponse.json({
+        success: true,
+        count: result.count,
+        message: `Successfully deleted all ${result.count} problem statements.`
+      });
+    }
 
     if (!id) {
       return NextResponse.json({ error: 'id query parameter is required' }, { status: 400 });

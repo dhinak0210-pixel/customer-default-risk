@@ -265,6 +265,50 @@ export default function AdminPage() {
     }
   };
 
+  const handleDeleteAllProblems = async () => {
+    if (!confirm('⚠️ CRITICAL WARNING: Are you sure you want to delete ALL problem statements in the system? This action is permanent.')) return;
+    if (prompt('Type "DELETE ALL PROBLEMS" to confirm:') !== 'DELETE ALL PROBLEMS') {
+      alert('Batch deletion cancelled. Confirmation phrase did not match.');
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/admin/problems?mode=all', { method: 'DELETE' });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        alert(`Successfully deleted all ${data.count} problem statements.`);
+        fetchProblems();
+        fetchTeams();
+      } else {
+        alert(data.error || 'Failed to delete all problem statements.');
+      }
+    } catch (e) {
+      alert('Error performing batch deletion of problem statements.');
+    }
+  };
+
+  const handleDeleteAllTeams = async () => {
+    if (!confirm('⚠️ CRITICAL WARNING: Are you sure you want to delete ALL participating teams? (Admin accounts preserved). This action is permanent.')) return;
+    if (prompt('Type "DELETE ALL TEAMS" to confirm:') !== 'DELETE ALL TEAMS') {
+      alert('Batch deletion cancelled. Confirmation phrase did not match.');
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/admin/teams?mode=all', { method: 'DELETE' });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        alert(`Successfully deleted all ${data.count} participating teams.`);
+        fetchTeams();
+        fetchProblems();
+      } else {
+        alert(data.error || 'Failed to delete all teams.');
+      }
+    } catch (e) {
+      alert('Error performing batch deletion of teams.');
+    }
+  };
+
   const handleResetDatabase = async () => {
     if (!confirm('⚠️ WARNING: This will delete ALL non-admin teams, problem statements, submissions, and evaluation results. Are you sure you want a clean database reset?')) return;
 
@@ -628,7 +672,29 @@ export default function AdminPage() {
                   <span>Test Email SMTP</span>
                 </button>
 
-                <div className="pt-1 border-t border-slate-800">
+                <div className="pt-1 border-t border-slate-800 space-y-1">
+                  <button
+                    onClick={() => {
+                      setShowToolsMenu(false);
+                      handleDeleteAllProblems();
+                    }}
+                    className="w-full flex items-center space-x-2 px-3 py-2 rounded-xl text-rose-400 hover:bg-rose-950/50"
+                  >
+                    <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+                    <span>Delete All Problems</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setShowToolsMenu(false);
+                      handleDeleteAllTeams();
+                    }}
+                    className="w-full flex items-center space-x-2 px-3 py-2 rounded-xl text-rose-400 hover:bg-rose-950/50"
+                  >
+                    <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+                    <span>Delete All Teams</span>
+                  </button>
+
                   <button
                     onClick={() => {
                       setShowToolsMenu(false);

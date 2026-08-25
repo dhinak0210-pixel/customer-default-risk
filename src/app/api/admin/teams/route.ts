@@ -154,6 +154,17 @@ export async function DELETE(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const team_id = searchParams.get('team_id');
+    const mode = searchParams.get('mode');
+
+    if (mode === 'all') {
+      const { deleteAllTeams } = await import('@/lib/jsonDb');
+      const result = deleteAllTeams();
+      return NextResponse.json({
+        success: true,
+        count: result.count,
+        message: `Successfully deleted all ${result.count} participating teams.`
+      });
+    }
 
     if (!team_id) {
       return NextResponse.json({ error: 'team_id query parameter is required' }, { status: 400 });

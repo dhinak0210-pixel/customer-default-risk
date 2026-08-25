@@ -358,6 +358,30 @@ export default function AdminProblemsPage() {
     }
   };
 
+  // Batch Delete All Problem Statements (Admin Only)
+  const handleDeleteAllProblems = async () => {
+    if (!confirm('⚠️ CRITICAL WARNING: Are you sure you want to delete ALL problem statements in the system? This action is permanent and cannot be undone.')) return;
+    if (prompt('Type "DELETE ALL PROBLEMS" to confirm batch deletion:') !== 'DELETE ALL PROBLEMS') {
+      alert('Batch deletion cancelled. Confirmation phrase did not match.');
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/admin/problems?mode=all', {
+        method: 'DELETE'
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        alert(`Successfully deleted all ${data.count} problem statements.`);
+        fetchProblems();
+      } else {
+        alert(data.error || 'Failed to delete all problem statements.');
+      }
+    } catch (err: any) {
+      alert('Error performing batch deletion of problem statements.');
+    }
+  };
+
   // Filtered List
   const filteredProblems = problems.filter(p => {
     const matchesSearch = 
@@ -453,7 +477,7 @@ export default function AdminProblemsPage() {
           </p>
         </div>
 
-        <div className="flex items-center space-x-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={() => setBulkMode(!bulkMode)}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 border ${
@@ -465,6 +489,16 @@ export default function AdminProblemsPage() {
             <Upload className="w-4 h-4" />
             <span>{bulkMode ? 'Switch to Single Add Form' : 'Bulk-Add Mode'}</span>
           </button>
+
+          {isAdmin && (
+            <button
+              onClick={handleDeleteAllProblems}
+              className="px-4 py-2.5 rounded-xl text-xs font-bold text-rose-300 bg-rose-950/60 hover:bg-rose-900/80 border border-rose-800/60 shadow-lg shadow-rose-950/40 transition-all flex items-center space-x-1.5"
+            >
+              <Trash2 className="w-4 h-4 text-rose-400" />
+              <span>Delete All Problem Statements</span>
+            </button>
+          )}
 
           <Link
             href="/admin"
