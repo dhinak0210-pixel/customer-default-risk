@@ -8,6 +8,7 @@ import {
   Trash2, 
   Edit3, 
   Upload, 
+  UploadCloud,
   Search, 
   CheckCircle2, 
   AlertCircle, 
@@ -66,6 +67,7 @@ export default function AdminProblemsPage() {
   const [rawText, setRawText] = useState('');
   const [parsedItems, setParsedItems] = useState<any[]>([]);
   const [bulkSubmitting, setBulkSubmitting] = useState(false);
+  const [uploadingProblemFile, setUploadingProblemFile] = useState(false);
   const [bulkSuccess, setBulkSuccess] = useState('');
   const [bulkError, setBulkError] = useState('');
 
@@ -287,6 +289,41 @@ export default function AdminProblemsPage() {
       setBulkError('Network error during bulk import.');
     } finally {
       setBulkSubmitting(false);
+    }
+  };
+
+  // Upload PDF / CSV File for Problem Statements
+  const handleProblemFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingProblemFile(true);
+    setBulkError('');
+    setBulkSuccess('');
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const res = await fetch('/api/admin/problems/import', {
+        method: 'POST',
+        body: formData
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setBulkError(data.error || 'Failed to import problem statements from file.');
+      } else {
+        setBulkSuccess(`🎉 Successfully imported ${data.count} problem statement(s) from ${file.name}!`);
+        setRawText('');
+        setParsedItems([]);
+        fetchProblems();
+      }
+    } catch (err: any) {
+      setBulkError('Error uploading file: ' + err.message);
+    } finally {
+      setUploadingProblemFile(false);
+      e.target.value = '';
     }
   };
 
@@ -671,9 +708,38 @@ export default function AdminProblemsPage() {
             </div>
           )}
 
+          {/* FILE UPLOAD ZONE (PDF, CSV, TSV, TXT, JSON) */}
+          <div className="p-6 rounded-2xl bg-slate-900/90 border-2 border-dashed border-purple-500/40 hover:border-purple-400/80 transition-all text-center space-y-3 relative">
+            <div className="w-12 h-12 rounded-2xl bg-purple-950/80 border border-purple-500/40 flex items-center justify-center mx-auto text-purple-400">
+              <UploadCloud className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-white">Upload Problems File (PDF, CSV, TSV, TXT, JSON)</h3>
+              <p className="text-xs text-slate-400 mt-1">
+                Upload a <span className="text-purple-300 font-semibold">.pdf</span>, <span className="text-cyan-300 font-semibold">.csv</span>, or text file containing problem statements to bulk import.
+              </p>
+            </div>
+            <label className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl text-xs font-bold text-slate-950 bg-gradient-to-r from-purple-400 to-cyan-400 hover:from-purple-300 hover:to-cyan-300 shadow-lg cursor-pointer transition-all">
+              <UploadCloud className="w-4 h-4" />
+              <span>{uploadingProblemFile ? 'Uploading & Parsing File...' : 'Choose PDF or CSV File'}</span>
+              <input
+                type="file"
+                accept=".pdf,.csv,.tsv,.txt,.json"
+                onChange={handleProblemFileUpload}
+                disabled={uploadingProblemFile}
+                className="hidden"
+              />
+            </label>
+          </div>
+
+          <div className="relative flex items-center justify-center my-4">
+            <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-800" /></div>
+            <span className="relative px-4 bg-slate-950 text-xs font-semibold text-slate-500 uppercase tracking-wider">Or Paste Raw Text Below</span>
+          </div>
+
           <div className="space-y-2">
             <textarea
-              rows={8}
+              rows={6}
               placeholder={`Paste multiple problem statements line by line:\n\nCustomer Churn Predictor | Predictive Modeling | Predict 100k subscriber churn risk | https://data.org/churn.csv | ₹50,000 / $600\nMulti-SKU Demand Forecaster | Time Series | Forecast 5000 SKU daily demand | https://data.org/demand.csv | ₹40,000 / $500\nReal-Time Credit Fraud Detection | Anomaly Detection | Detect fraud within 50ms | https://data.org/fraud.csv | ₹45,000 / $550`}
               value={rawText}
               onChange={(e) => handleRawTextChange(e.target.value)}
